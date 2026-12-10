@@ -14,6 +14,12 @@
   <div id="etat" class="etat chargement">Chargement des modèles…</div>
 </header>
 
+<nav class="onglets">
+  <button class="onglet actif" data-vue="vue-supervision">Supervision des passages</button>
+  <button class="onglet" data-vue="vue-gestion">Véhicules autorisés et liste d'alerte</button>
+</nav>
+
+<div id="vue-supervision">
 <main>
   <!-- ======================= Colonne de gauche : commandes ======================= -->
   <section class="panneau commandes">
@@ -55,6 +61,7 @@
       <a data-p="LT900AA">LT900AA (admin)</a>
       <a data-p="CE999ZZ">CE999ZZ (inconnue)</a>
       <a data-p="OU555XY">OU555XY (alerte)</a>
+      <a data-p="LT321ST">LT321ST (autorisation expirée)</a>
     </div>
   </section>
 
@@ -80,6 +87,7 @@
             <strong>Décision de l'opérateur :</strong>
             <button data-choix="ACCES_ACCORDE" class="vert">Valider l'accès</button>
             <button data-choix="ACCES_REFUSE" class="rouge">Refuser</button>
+            <button id="btn-enregistrer" class="bleu" hidden>Valider et enregistrer cette plaque</button>
             <span id="op-msg"></span>
           </div>
         </div>
@@ -108,6 +116,51 @@
     <tbody id="historique"></tbody>
   </table>
 </section>
+</div>
+
+<!-- ======================= Gestion des données de référence ======================= -->
+<div id="vue-gestion" hidden>
+  <p class="bandeau-info">Ajouter ou retirer une plaque ne modifie <b>aucune règle</b> du système expert :
+    seuls les faits d'entrée (plaque autorisée, profil, horaires, validité, alerte) changent.
+    Les modifications sont prises en compte dès le passage suivant.</p>
+  <main class="gestion">
+    <section class="panneau">
+      <h2 id="titre-form-vehicule">Ajouter un véhicule autorisé</h2>
+      <label>Plaque <input type="text" id="v-plaque" placeholder="ex. LT 777 AB"></label>
+      <label>Propriétaire <input type="text" id="v-proprietaire" placeholder="ex. M. Essomba (enseignant)"></label>
+      <label>Profil <select id="v-profil"></select></label>
+      <p id="v-profil-info" class="aide"></p>
+      <label>Valable jusqu'au (facultatif) <input type="date" id="v-fin"></label>
+      <div class="ligne">
+        <button id="btn-v-enregistrer" class="principal">Ajouter</button>
+        <button id="btn-v-annuler" class="secondaire" hidden>Annuler</button>
+      </div>
+      <div id="v-msg"></div>
+
+      <h2>Ajouter un véhicule à la liste d'alerte</h2>
+      <label>Plaque <input type="text" id="a-plaque" placeholder="ex. OU 555 XY"></label>
+      <label>Motif <input type="text" id="a-motif" placeholder="ex. Véhicule signalé volé"></label>
+      <button id="btn-a-ajouter" class="principal rouge">Ajouter à la liste d'alerte</button>
+      <div id="a-msg"></div>
+
+      <h2>Démonstration</h2>
+      <button id="btn-restaurer" class="secondaire">Restaurer les données de démonstration</button>
+    </section>
+
+    <section class="panneau">
+      <h2>Véhicules autorisés (<span id="nb-vehicules">0</span>)</h2>
+      <table>
+        <thead><tr><th>Plaque</th><th>Propriétaire</th><th>Profil</th><th>Horaires / zones</th><th>Validité</th><th>Ajouté le</th><th></th></tr></thead>
+        <tbody id="liste-vehicules"></tbody>
+      </table>
+      <h2>Liste d'alerte (<span id="nb-alerte">0</span>)</h2>
+      <table>
+        <thead><tr><th>Plaque</th><th>Motif</th><th>Ajouté le</th><th></th></tr></thead>
+        <tbody id="liste-alerte"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

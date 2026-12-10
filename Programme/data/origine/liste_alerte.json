@@ -1,0 +1,7 @@
+{
+  "_commentaire": "Véhicules signalés : accès refusé et alerte immédiate.",
+  "vehicules": [
+    {"plaque": "OU555XY", "motif": "Véhicule signalé volé"},
+    {"plaque": "LT666ZZ", "motif": "Accès interdit (incident précédent)"}
+  ]
+}

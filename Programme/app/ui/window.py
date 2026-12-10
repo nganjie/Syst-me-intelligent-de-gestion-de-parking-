@@ -11,6 +11,10 @@ Routes
   POST /api/operateur    décision de l'opérateur (valider / refuser)
   POST /api/occupation   (bonus) occupation des places sur une image de caméra fixe
   GET  /api/historique   derniers passages
+  GET  /api/referentiel                    véhicules autorisés, profils, liste d'alerte
+  POST /api/vehicules[/<plaque>/modifier|supprimer]   gestion des véhicules autorisés
+  POST /api/alerte[/<plaque>/supprimer]                gestion de la liste d'alerte
+  POST /api/referentiel/restaurer          remet les données de démonstration
 """
 import threading
 import time
@@ -24,7 +28,7 @@ from werkzeug.utils import secure_filename
 from app import paths
 from app.expert.decision import analyser
 from app.expert.facts import evenement_manuel
-from app.storage import history
+from app.storage import history, referentiel
 
 EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".mp4", ".avi", ".mov", ".mkv")
 
@@ -163,6 +167,49 @@ def creer_application(vision: EtatVision) -> Flask:
             return jsonify({"erreur": "Choix invalide."}), 400
         ok = history.decision_operateur(request.form.get("event_id", ""), choix)
         return jsonify({"ok": ok})
+
+    # ------------------------------------------------------------------
+    # Gestion des véhicules autorisés et de la liste d'alerte (opérateur)
+    # ------------------------------------------------------------------
+    def gerer(action, *args):
+        """Exécute une action du référentiel ; les saisies refusées -> erreur 400."""
+        try:
+            return jsonify({"ok": True, **(action(*args) or {})})
+        except referentiel.ErreurSaisie as e:
+            return jsonify({"erreur": str(e)}), 400
+
+    @app.get("/api/referentiel")
+    def lister_referentiel():
+        return jsonify(referentiel.lister())
+
+    @app.post("/api/vehicules")
+    def ajouter_vehicule():
+        f = request.form
+        return gerer(referentiel.ajouter_vehicule, f.get("plaque", ""), f.get("proprietaire", ""),
+                     f.get("profil", ""), f.get("valide_jusqu_au", ""))
+
+    @app.post("/api/vehicules/<plaque>/modifier")
+    def modifier_vehicule(plaque):
+        f = request.form
+        return gerer(referentiel.modifier_vehicule, plaque, f.get("proprietaire", ""),
+                     f.get("profil", ""), f.get("valide_jusqu_au", ""))
+
+    @app.post("/api/vehicules/<plaque>/supprimer")
+    def supprimer_vehicule(plaque):
+        return gerer(referentiel.supprimer_vehicule, plaque)
+
+    @app.post("/api/alerte")
+    def ajouter_alerte():
+        return gerer(referentiel.ajouter_alerte, request.form.get("plaque", ""),
+                     request.form.get("motif", ""))
+
+    @app.post("/api/alerte/<plaque>/supprimer")
+    def supprimer_alerte(plaque):
+        return gerer(referentiel.supprimer_alerte, plaque)
+
+    @app.post("/api/referentiel/restaurer")
+    def restaurer():
+        return gerer(referentiel.restaurer_demo)
 
     @app.get("/api/historique")
     def historique():

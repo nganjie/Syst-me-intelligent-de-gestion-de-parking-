@@ -52,3 +52,16 @@ label.case { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 label.case input { width: auto; margin: 0; }
 button.secondaire { width: 100%; margin-top: 6px; background: #6c7a8c; }
 .d-OCCUPATION { background: #457b9d; }
+.onglets { display: flex; gap: 4px; padding: 12px 24px 0; }
+.onglet { background: #d5dde8; color: #1d3557; border-radius: 6px 6px 0 0; }
+.onglet.actif { background: #fff; box-shadow: 0 -1px 3px rgba(0,0,0,.08); }
+main.gestion { grid-template-columns: 380px 1fr; padding-bottom: 24px; }
+.bandeau-info { margin: 12px 24px 0; padding: 10px 14px; background: #e3eaf3; border-left: 4px solid #457b9d; border-radius: 4px; }
+button.bleu { background: #1d3557; }
+button.petit { padding: 4px 9px; font-size: 12px; margin: 0 4px 2px 0; }
+.msg-ok { color: #2a9d4b; font-weight: 600; margin-top: 8px; }
+.msg-erreur { color: #d62828; font-weight: 600; margin-top: 8px; }
+.msg-attention { color: #b5651d; font-weight: 600; margin-top: 8px; }
+tr.expiree td { color: #9aa3b0; }
+tr.surligne td { background: #fff4c2; }
+#liste-vehicules td:nth-child(6), #liste-vehicules td:last-child, #liste-alerte td:last-child { white-space: nowrap; }

@@ -1,15 +1,83 @@
 {
-  "_commentaire": "Plaques enregistrées SANS espaces. Horaires : [heure_debut, heure_fin[ ; zones autorisées par profil.",
+  "_commentaire": "Plaques enregistrées SANS espaces. Horaires : [heure_debut, heure_fin[ ; zones autorisées par profil. valide_jusqu_au (facultatif, AAAA-MM-JJ) : dernier jour d'autorisation. Modifiable depuis l'interface (onglet « Véhicules et alertes »).",
   "profils": {
-    "PERSONNEL": {"horaires": [7, 20], "zones": ["A", "B"]},
-    "ETUDIANT":  {"horaires": [7, 18], "zones": ["C"]},
-    "ADMIN":     {"horaires": [0, 24], "zones": ["A", "B", "C"]}
+    "PERSONNEL": {
+      "horaires": [
+        7,
+        20
+      ],
+      "zones": [
+        "A",
+        "B"
+      ]
+    },
+    "ETUDIANT": {
+      "horaires": [
+        7,
+        18
+      ],
+      "zones": [
+        "C"
+      ]
+    },
+    "ADMIN": {
+      "horaires": [
+        0,
+        24
+      ],
+      "zones": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "INVITE": {
+      "horaires": [
+        7,
+        19
+      ],
+      "zones": [
+        "A"
+      ]
+    }
   },
   "vehicules": [
-    {"plaque": "LT123AB",  "proprietaire": "Dr. Mbarga (enseignant)",  "profil": "PERSONNEL"},
-    {"plaque": "LT4521CD", "proprietaire": "Mme Ngo Bassa (secrétariat)", "profil": "PERSONNEL"},
-    {"plaque": "CE207FG",  "proprietaire": "Étudiant GLO 5",            "profil": "ETUDIANT"},
-    {"plaque": "OU318HK",  "proprietaire": "Étudiante GLO 4",           "profil": "ETUDIANT"},
-    {"plaque": "LT900AA",  "proprietaire": "Direction ENSPD",          "profil": "ADMIN"}
+    {
+      "plaque": "LT123AB",
+      "proprietaire": "Dr. Mbarga (enseignant)",
+      "profil": "PERSONNEL"
+    },
+    {
+      "plaque": "LT4521CD",
+      "proprietaire": "Mme Ngo Bassa (secrétariat)",
+      "profil": "PERSONNEL"
+    },
+    {
+      "plaque": "CE207FG",
+      "proprietaire": "Étudiant GLO 5",
+      "profil": "ETUDIANT"
+    },
+    {
+      "plaque": "OU318HK",
+      "proprietaire": "Étudiante GLO 4",
+      "profil": "ETUDIANT"
+    },
+    {
+      "plaque": "LT900AA",
+      "proprietaire": "Direction ENSPD",
+      "profil": "ADMIN"
+    },
+    {
+      "plaque": "LT321ST",
+      "proprietaire": "Stagiaire (convention terminée)",
+      "profil": "INVITE",
+      "valide_jusqu_au": "2026-11-30"
+    },
+    {
+      "plaque": "CE777AB",
+      "proprietaire": "M. Essomba (visiteur)",
+      "profil": "PERSONNEL",
+      "ajoute_le": "2026-12-10"
+    }
   ]
 }

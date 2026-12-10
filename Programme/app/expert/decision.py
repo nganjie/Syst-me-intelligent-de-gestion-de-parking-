@@ -61,8 +61,9 @@ def rediger_explication(evenement: dict, base, decision: str, cf: float,
         elif plaque in referentiel["autorises"]:
             v = referentiel["autorises"][plaque]
             h = referentiel["profils"][v["profil"]]["horaires"]
+            fin = f", valable jusqu'au {v['valide_jusqu_au']}" if v.get("valide_jusqu_au") else ""
             phrases.append(f"Elle est autorisée ({v['proprietaire']}, profil {v['profil']}, "
-                           f"horaires {h[0]}h-{h[1]}h) ; heure de passage : {heure}h.")
+                           f"horaires {h[0]}h-{h[1]}h{fin}) ; heure de passage : {heure}h.")
         else:
             phrases.append("Elle ne figure pas dans la liste des véhicules autorisés.")
 
@@ -79,6 +80,8 @@ def rediger_explication(evenement: dict, base, decision: str, cf: float,
             phrases.append("Motif : le parking est complet.")
         if (base.cf("dans_horaires") or 0) < 0:
             phrases.append("Motif : passage en dehors des horaires du profil.")
+        if (base.cf("autorisation_valide") or 0) < 0:
+            phrases.append("Motif : l'autorisation de ce véhicule a expiré.")
         if base.cf("anomalie", "ZONE_NON_AUTORISEE"):
             phrases.append(f"Motif : la zone {contexte.get('zone_requested')} "
                            "n'est pas autorisée pour ce profil.")

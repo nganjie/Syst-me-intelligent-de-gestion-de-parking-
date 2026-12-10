@@ -82,6 +82,16 @@ def dans_plage_horaire(heure: int, horaires: list) -> bool:
     return debut <= heure < fin
 
 
+def autorisation_en_cours(fiche: dict, horodatage: Optional[str]) -> bool:
+    """Vrai si la fiche n'a pas de date de fin, ou si le passage a lieu au plus
+    tard ce jour-là (le dernier jour est inclus)."""
+    fin = fiche.get("valide_jusqu_au")
+    if not fin:
+        return True
+    jour = (horodatage or datetime.now().isoformat())[:10]   # « AAAA-MM-JJ »
+    return jour <= fin
+
+
 def construire_faits(evenement: dict, referentiel: dict) -> BaseDeFaits:
     base = BaseDeFaits()
     vehicule = evenement.get("vehicle") or {}
@@ -111,6 +121,10 @@ def construire_faits(evenement: dict, referentiel: dict) -> BaseDeFaits:
             base.ajouter("profil", nom_profil, 1.0)
             _booleen(base, "dans_horaires",
                      dans_plage_horaire(int(contexte.get("hour", 12)), profil["horaires"]))
+            # Date de fin d'autorisation (facultative) : comparée au jour du passage
+            _booleen(base, "autorisation_valide",
+                     autorisation_en_cours(referentiel["autorises"][texte],
+                                           evenement.get("timestamp")))
             zone = contexte.get("zone_requested")
             if zone:                                   # bonus : contrôle de la zone
                 _booleen(base, "zone_autorisee", zone in profil["zones"])

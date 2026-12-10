@@ -13,7 +13,8 @@ avant que les règles de décision ne s'en servent.
 
 Faits d'entrée (construits par facts.py) :
   vehicule_detecte, plaque_lue, format_valide, saisie_manuelle,
-  plaque_autorisee, plaque_en_alerte, dans_horaires   (booléens, CF +1 ou -1)
+  plaque_autorisee, plaque_en_alerte, dans_horaires,
+  autorisation_valide (date de fin non dépassée)       (booléens, CF +1 ou -1)
   ocr_confidence (numérique), profil (PERSONNEL / ETUDIANT / ADMIN)
   zone_autorisee, parking_plein   (bonus, présents seulement s'ils sont connus)
 """
@@ -84,6 +85,11 @@ def construire_regles(seuil_fiable: float = 0.85, seuil_min: float = 0.50) -> li
                est_faux("dans_horaires")],
               ("decision", "ACCES_REFUSE"), 0.85, priorite=80),
 
+        Regle("R15", "Plaque fiable et autorisée mais autorisation expirée : accès refusé",
+              [est_vrai("plaque_fiable"), est_vrai("plaque_autorisee"),
+               est_faux("autorisation_valide")],
+              ("decision", "ACCES_REFUSE"), 0.9, priorite=80),
+
         Regle("R12b", "Anomalie de zone : accès refusé pour la zone demandée",
               [egal("anomalie", "ZONE_NON_AUTORISEE")],
               ("decision", "ACCES_REFUSE"), 0.9, priorite=80),
@@ -100,9 +106,9 @@ def construire_regles(seuil_fiable: float = 0.85, seuil_min: float = 0.50) -> li
               [est_faux("plaque_fiable")],
               ("decision", "VALIDATION_OPERATEUR"), 0.9, priorite=70),
 
-        Regle("R7", "Plaque fiable, autorisée et dans les horaires du profil : accès accordé",
+        Regle("R7", "Plaque fiable, autorisée, autorisation valide et dans les horaires du profil : accès accordé",
               [est_vrai("plaque_fiable"), est_vrai("plaque_autorisee"),
-               est_vrai("dans_horaires")],
+               est_vrai("autorisation_valide"), est_vrai("dans_horaires")],
               ("decision", "ACCES_ACCORDE"), 0.95, priorite=60),
     ]
 
