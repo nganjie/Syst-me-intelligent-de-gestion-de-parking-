@@ -25,6 +25,7 @@ saisie manuelle de la plaque (mode secours) ────────────
 | `app/vision/pipeline.py` | Image/vidéo → événement JSON + image annotée |
 | `app/ui/window.py`, `templates/`, `static/` | Interface de supervision (Flask local, sans Internet) |
 | `app/storage/history.py` | Historique CSV |
+| `app/storage/referentiel.py` | Gestion par l'opérateur des véhicules autorisés et de la liste d'alerte (contrôles de saisie, écriture atomique, journal, restauration depuis `data/origine/`) |
 | `app/vision/occupancy.py` | (Bonus) occupation des places : polygones de `config/places.json` + `cv2.pointPolygonTest` → fait `parking_plein` (R13) |
 | `config/settings.json` | Seuils OCR, regex, gabarits de plaque, port |
 | `data/*.json` | Véhicules autorisés, profils et horaires, liste d'alerte |
@@ -49,7 +50,8 @@ saisie manuelle de la plaque (mode secours) ────────────
 | R8b | profil = VISITEUR | decision = VALIDATION_OPERATEUR | 0.85 |
 | R9 | plaque incertaine | decision = VALIDATION_OPERATEUR | 0.8 |
 | R10 | plaque non fiable | decision = VALIDATION_OPERATEUR | 0.9 |
-| R7 | fiable ET autorisée ET dans les horaires | decision = ACCES_ACCORDE | 0.95 |
+| R15 | fiable ET autorisée ET autorisation expirée | decision = ACCES_REFUSE | 0.9 |
+| R7 | fiable ET autorisée ET autorisation valide ET dans les horaires | decision = ACCES_ACCORDE | 0.95 |
 
 * **CF signés** : un fait booléen « faux » est représenté par un CF négatif. Par exemple, `plaque_fiable` à −0.9 signifie « la plaque n'est pas fiable ». Deux conclusions sur le même fait se combinent avec la formule MYCIN complète. Une prémisse n'est satisfaite que si |CF| ≥ 0.2.
 * **CF d'une conclusion** = min(CF des prémisses) × CF de la règle.
@@ -62,7 +64,7 @@ saisie manuelle de la plaque (mode secours) ────────────
 cd Programme
 pip install -r requirements.txt
 python outils/telecharger_modeles.py         # une fois : yolov8n.pt + EasyOCR dans models/
-python -m pytest tests -v                    # 29 tests : moteur, CF, décisions, plaques
+python -m pytest tests -v                    # 36 tests : moteur, CF, décisions, plaques, gestion des plaques
 python -m app.expert.engine                  # 4 scénarios avec leur trace d'inférence
 python -m app.expert.rules                   # affiche la base de règles
 python -m app.vision.plate_reader "lt 12O ab"                    # post-traitement seul

@@ -40,6 +40,12 @@ UTILISATION
       LT900AA  administration (24h/24)
       CE999ZZ  inconnue             -> VALIDATION OPERATEUR (visiteur)
       OU555XY  liste d'alerte       -> ALERTE
+      LT321ST  autorisation expirée -> ACCES REFUSE
+  * Onglet « Véhicules autorisés et liste d'alerte » : ajouter, modifier ou
+    supprimer une plaque autorisée (profil, date de fin de validité), gérer
+    la liste d'alerte, restaurer les données de démonstration.
+    Lors d'une VALIDATION OPERATEUR pour une plaque inconnue, le bouton
+    « Valider et enregistrer cette plaque » l'ajoute directement.
   * L'historique est enregistré dans Programme\sorties\historique.csv
     (il s'ouvre dans Excel).
 
