@@ -3,7 +3,7 @@
 
 Le dossier doit contenir les images et un fichier verite_terrain.csv :
     fichier;plaque_attendue;heure;decision_attendue
-    entree_01.jpg;LT123AB;10;ACCES_ACCORDE
+    vehicule_05_LT661HM.jpg;LT661HM;10;ACCES_ACCORDE
     ...
 Lancer (depuis Programme) :
     python outils/evaluer.py data/test

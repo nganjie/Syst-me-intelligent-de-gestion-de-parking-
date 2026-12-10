@@ -32,6 +32,19 @@ COULEURS = {   # BGR
 }
 
 
+LARGEUR_MAX = 1280          # largeur maximale des images analysées (pixels)
+
+
+def reduire(image: np.ndarray) -> np.ndarray:
+    """Les grandes photos (téléphone : 2000 px et plus) sont réduites à 1280 px de
+    large : l'analyse est deux à trois fois plus rapide. Si la plaque n'est pas lue
+    sur l'image réduite, on relit la photo en pleine résolution."""
+    if image.shape[1] > LARGEUR_MAX:
+        facteur = LARGEUR_MAX / image.shape[1]
+        image = cv2.resize(image, None, fx=facteur, fy=facteur, interpolation=cv2.INTER_AREA)
+    return image
+
+
 def lire_image(chemin) -> np.ndarray:
     """Lecture compatible avec les accents dans les chemins Windows
     (cv2.imread échoue sur « C:/Users/Félix/... »)."""
@@ -92,15 +105,21 @@ class PipelineVision:
         chemin = Path(chemin)
         if chemin.suffix.lower() in EXTENSIONS_VIDEO:
             meilleur = None
-            for image in images_video(chemin):
+            for image in map(reduire, images_video(chemin)):
                 vehicule, plaque = self.analyser_image(image)
                 score = (plaque["format_valid"], plaque["ocr_confidence"])
                 if meilleur is None or score > meilleur[0]:
                     meilleur = (score, vehicule, plaque, image)
             _, vehicule, plaque, image = meilleur
         else:
-            image = lire_image(chemin)
+            originale = lire_image(chemin)
+            image = reduire(originale)
             vehicule, plaque = self.analyser_image(image)
+            if not plaque["format_valid"] and image is not originale:
+                # Dernier recours : relire la photo en pleine résolution (plus lent)
+                plaque_hd = self.lecteur.lire(originale)
+                if plaque_hd["format_valid"]:
+                    plaque = plaque_hd
 
         try:
             source = chemin.resolve().relative_to(paths.PROGRAMME).as_posix()

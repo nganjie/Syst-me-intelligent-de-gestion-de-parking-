@@ -58,7 +58,8 @@ def scene(texte: str, flou: float = 0.0, graine: int = 0) -> Image.Image:
 
 
 if __name__ == "__main__":
-    paths.DEMO.mkdir(parents=True, exist_ok=True)
+    dossier = paths.DATA / "synthetique"
+    dossier.mkdir(parents=True, exist_ok=True)
     cas = [
         ("synthetique_01_personnel.jpg", "LT 123 AB", 0),
         ("synthetique_02_visiteur.jpg", "CE 999 ZZ", 0),
@@ -67,5 +68,5 @@ if __name__ == "__main__":
         ("synthetique_05_floue.jpg", "LT 4521 CD", 3.5),
     ]
     for i, (nom, texte, flou) in enumerate(cas):
-        scene(texte, flou, graine=i).save(paths.DEMO / nom, quality=90)
-        print("créé :", paths.DEMO / nom)
+        scene(texte, flou, graine=i).save(dossier / nom, quality=90)
+        print("créé :", dossier / nom)

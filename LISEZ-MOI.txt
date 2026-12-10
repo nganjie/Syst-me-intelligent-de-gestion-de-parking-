@@ -34,12 +34,22 @@ UTILISATION
        règles déclenchées par le système expert.
   * « Saisie manuelle » (mode secours) : taper une plaque, puis « Décider ».
     Fonctionne même si la vision ne s'est pas chargée.
-  * Plaques de démonstration :
-      LT123AB  personnel (7h-20h)   : 10h -> ACCES ACCORDE ; 22h -> ACCES REFUSE
-      CE207FG  étudiant  (7h-18h)   : zone A -> ACCES REFUSE (zone non autorisée)
+  * Photos de démonstration (Programme\data\demo), à 10h :
+      vehicule_01  CE 594 FL  étudiant, plaque sur 2 lignes -> ACCES ACCORDE
+                              (à 22h -> ACCES REFUSE : hors horaires)
+      vehicule_02  ES 796 AF  inconnue (visiteur)   -> VALIDATION OPERATEUR
+      vehicule_03  LT 780 FQ  personnel, lecture incertaine -> VALIDATION OPERATEUR
+      vehicule_04  OU 835 AH  liste d'alerte (volé) -> ALERTE
+      vehicule_05  LT 661 HM  personnel (7h-20h)    -> ACCES ACCORDE
+                              (à 22h -> ACCES REFUSE : hors horaires)
+      vehicule_06  19 97 78   plaque spéciale, format non reconnu
+                              -> VALIDATION OPERATEUR
+  * Plaques pour la saisie manuelle :
+      LT661HM  personnel (7h-20h)   : 10h -> ACCES ACCORDE ; 22h -> ACCES REFUSE
+      CE594FL  étudiant  (7h-18h)   : zone A -> ACCES REFUSE (zone non autorisée)
       LT900AA  administration (24h/24)
-      CE999ZZ  inconnue             -> VALIDATION OPERATEUR (visiteur)
-      OU555XY  liste d'alerte       -> ALERTE
+      ES796AF  inconnue             -> VALIDATION OPERATEUR (visiteur)
+      OU835AH  liste d'alerte       -> ALERTE
       LT321ST  autorisation expirée -> ACCES REFUSE
   * Onglet « Véhicules autorisés et liste d'alerte » : ajouter, modifier ou
     supprimer une plaque autorisée (profil, date de fin de validité), gérer

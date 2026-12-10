@@ -2,8 +2,8 @@
 Lecture de la plaque d'immatriculation : EasyOCR + post-traitement par règles.
 
 1. EasyOCR lit tous les textes visibles dans l'image (ou le recadrage du véhicule).
-2. On construit des candidats (chaque texte seul, et les textes d'une même ligne
-   mis bout à bout, car l'OCR coupe souvent « LT 123 AB » en plusieurs morceaux).
+2. On construit des candidats (chaque texte seul, les textes d'une même ligne
+   mis bout à bout, et deux lignes superposées pour les plaques sur deux lignes).
 3. Chaque candidat est post-traité :
      - normalisation : majuscules, on ne garde que A-Z et 0-9 ;
      - correction des confusions O<->0, I<->1, B<->8, S<->5, Z<->2 selon la position
@@ -11,6 +11,7 @@ Lecture de la plaque d'immatriculation : EasyOCR + post-traitement par règles.
        (2 lettres + 3 ou 4 chiffres + 1 ou 2 lettres, ex. LT 123 AB) ;
      - validation par expression régulière.
 4. On retient le meilleur candidat : format valide d'abord, puis confiance la plus haute.
+5. Seconde lecture : on zoome sur la zone de la plaque et on relit (lecture plus sûre).
 
 Test isolé du post-traitement (sans modèle) :
     python -m app.vision.plate_reader "lt 12O ab"
@@ -121,55 +122,122 @@ class LecteurPlaque:
         )
 
     @staticmethod
-    def _candidats(resultats: list) -> list[tuple[str, float]]:
-        """Construit les textes candidats à partir des détections EasyOCR."""
-        candidats = [(texte, conf) for _, texte, conf in resultats]
-        # Regroupement par ligne : centres verticaux proches
+    def _elements(resultats: list, dx: float = 0, dy: float = 0, echelle: float = 1) -> list[dict]:
+        """Détections EasyOCR -> boîtes simples (x1, y1, x2, y2) dans l'image d'origine."""
         elements = []
         for boite, texte, conf in resultats:
-            ys = [p[1] for p in boite]
-            xs = [p[0] for p in boite]
-            elements.append({"y": sum(ys) / 4, "h": max(ys) - min(ys), "x": min(xs),
-                             "texte": texte, "conf": conf})
-        elements.sort(key=lambda e: e["y"])
+            xs = [p[0] / echelle + dx for p in boite]
+            ys = [p[1] / echelle + dy for p in boite]
+            elements.append({"x1": min(xs), "x2": max(xs), "y1": min(ys), "y2": max(ys),
+                             "h": max(max(ys) - min(ys), 1), "texte": texte, "conf": conf})
+        return elements
+
+    @staticmethod
+    def _candidats(elements: list) -> list[tuple[str, float, list]]:
+        """Construit les textes candidats : (texte, confiance, éléments utilisés).
+
+        - chaque texte seul ;
+        - les morceaux d'une même ligne mis bout à bout (« LT 123 » + « AB ») ;
+        - deux lignes superposées (plaques sur deux lignes : « CE » au-dessus de « 594 FL »).
+        Deux morceaux ne sont assemblés que s'ils ont une hauteur de caractères proche :
+        cela écarte les petits textes comme « CMR » ou le nom du garage.
+        """
+        def hauteurs_proches(a, b, ratio):
+            return min(a["h"], b["h"]) / max(a["h"], b["h"]) >= ratio
+
+        candidats = [(e["texte"], e["conf"], [e]) for e in elements]
+
+        # 1) Lignes : chevauchement vertical > 50 % et écart horizontal faible
         lignes = []
-        for e in elements:
-            if lignes and abs(e["y"] - lignes[-1][-1]["y"]) < 0.6 * max(e["h"], 1):
-                lignes[-1].append(e)
+        for e in sorted(elements, key=lambda e: e["x1"]):
+            for ligne in lignes:
+                d = ligne[-1]
+                chevauchement = min(d["y2"], e["y2"]) - max(d["y1"], e["y1"])
+                if (chevauchement > 0.5 * min(d["h"], e["h"]) and hauteurs_proches(d, e, 0.7)
+                        and e["x1"] - d["x2"] < 1.5 * max(d["h"], e["h"])):
+                    ligne.append(e)
+                    break
             else:
                 lignes.append([e])
         for ligne in lignes:
             if len(ligne) > 1:
-                ligne.sort(key=lambda e: e["x"])
-                texte = " ".join(e["texte"] for e in ligne)
-                conf = sum(e["conf"] for e in ligne) / len(ligne)
-                candidats.append((texte, conf))
+                candidats.append((" ".join(e["texte"] for e in ligne),
+                                  sum(e["conf"] for e in ligne) / len(ligne), ligne))
+
+        # 2) Deux lignes superposées : la ligne du haut touche celle du bas
+        def boite(ligne):
+            return {"x1": min(e["x1"] for e in ligne), "x2": max(e["x2"] for e in ligne),
+                    "y1": min(e["y1"] for e in ligne), "y2": max(e["y2"] for e in ligne),
+                    "h": max(e["h"] for e in ligne)}
+        for haut in lignes:
+            for bas in lignes:
+                bh, bb = boite(haut), boite(bas)
+                if haut is bas or bh["y1"] >= bb["y1"]:
+                    continue
+                ecart = bb["y1"] - bh["y2"]
+                recouvre = min(bh["x2"], bb["x2"]) - max(bh["x1"], bb["x1"]) > 0
+                if (abs(ecart) < 0.5 * bh["h"] and recouvre and hauteurs_proches(bh, bb, 0.5)):
+                    morceaux = haut + bas
+                    candidats.append((" ".join(e["texte"] for e in morceaux),
+                                      sum(e["conf"] for e in morceaux) / len(morceaux), morceaux))
         return candidats
 
-    def lire(self, image_bgr) -> dict:
-        """Lit la plaque dans une image OpenCV (BGR). Renvoie le bloc « plate »."""
+    def _lire_passe(self, gris, dx=0, dy=0) -> tuple[Optional[dict], list]:
+        """Une lecture EasyOCR. Renvoie (meilleur bloc « plate », éléments utilisés)."""
         import cv2
-        gris = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
-        # Les petits recadrages sont agrandis : l'OCR lit mieux les grands caractères
+        echelle = 1.0
+        # Les petites images sont agrandies : l'OCR lit mieux les grands caractères
         if gris.shape[1] < 600:
-            facteur = 600 / gris.shape[1]
-            gris = cv2.resize(gris, None, fx=facteur, fy=facteur,
+            echelle = 600 / gris.shape[1]
+            gris = cv2.resize(gris, None, fx=echelle, fy=echelle,
                               interpolation=cv2.INTER_CUBIC)
         resultats = self.reader.readtext(
             gris, allowlist="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -")
         if not resultats:
-            return plaque_vide()
-
-        evalues = [post_traiter(t, c) for t, c in self._candidats(resultats)]
+            return None, []
+        evalues = [(post_traiter(t, c), morceaux)
+                   for t, c, morceaux in self._candidats(self._elements(resultats, dx, dy, echelle))]
         # Meilleur : format valide d'abord, puis confiance la plus haute.
         # Si aucun n'est valide : le texte le plus long (c'est sûrement la plaque,
         # et non un petit texte parasite comme « CMR »).
-        evalues.sort(key=lambda p: (p["format_valid"],
-                                    p["ocr_confidence"] if p["format_valid"] else len(p["normalized"]),
-                                    p["ocr_confidence"]), reverse=True)
-        meilleur = evalues[0]
-        if not meilleur["normalized"]:
+        evalues.sort(key=lambda pm: (pm[0]["format_valid"],
+                                     pm[0]["ocr_confidence"] if pm[0]["format_valid"]
+                                     else len(pm[0]["normalized"]),
+                                     pm[0]["ocr_confidence"]), reverse=True)
+        return evalues[0]
+
+    def lire(self, image_bgr) -> dict:
+        """Lit la plaque dans une image OpenCV (BGR). Renvoie le bloc « plate ».
+
+        Passe 1 : lecture de toute l'image -> on repère où se trouve la plaque.
+        Passe 2 : on recadre la zone de la plaque, on l'agrandit et on relit.
+                  On garde la lecture la plus sûre des deux.
+        """
+        import cv2
+        gris = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
+        meilleur, morceaux = self._lire_passe(gris)
+        if meilleur is None or not meilleur["normalized"]:
             return plaque_vide()
+
+        # Passe 2 : zoom sur la zone de la plaque (marge autour des caractères)
+        x1 = min(e["x1"] for e in morceaux); x2 = max(e["x2"] for e in morceaux)
+        y1 = min(e["y1"] for e in morceaux); y2 = max(e["y2"] for e in morceaux)
+        marge = 0.2 * (y2 - y1)
+        x1, y1 = int(max(0, x1 - marge)), int(max(0, y1 - marge))
+        x2, y2 = int(min(gris.shape[1], x2 + marge)), int(min(gris.shape[0], y2 + marge))
+        zone = gris[y1:y2, x1:x2]
+        if zone.size and zone.shape[0] >= 8:
+            facteur = max(1.0, 120 / zone.shape[0])     # plaque d'environ 120 px de haut
+            zone = cv2.resize(zone, None, fx=facteur, fy=facteur, interpolation=cv2.INTER_CUBIC)
+            relu, _ = self._lire_passe(zone)
+            # On n'accepte la relecture que si c'est bien la même plaque, à 2 caractères
+            # près : le zoom ne doit pas « sauter » sur un autre texte (garage, téléphone).
+            proche = relu and len(relu["normalized"]) == len(meilleur["normalized"]) and sum(
+                a != b for a, b in zip(relu["normalized"], meilleur["normalized"])) <= 2
+            if proche and (
+                    (relu["format_valid"], relu["ocr_confidence"])
+                    > (meilleur["format_valid"], meilleur["ocr_confidence"])):
+                meilleur = relu
         return meilleur
 
 

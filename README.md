@@ -64,14 +64,14 @@ saisie manuelle de la plaque (mode secours) ────────────
 cd Programme
 pip install -r requirements.txt
 python outils/telecharger_modeles.py         # une fois : yolov8n.pt + EasyOCR dans models/
-python -m pytest tests -v                    # 36 tests : moteur, CF, décisions, plaques, gestion des plaques
+python -m pytest tests -v                    # 37 tests : moteur, CF, décisions, plaques, gestion des plaques
 python -m app.expert.engine                  # 4 scénarios avec leur trace d'inférence
 python -m app.expert.rules                   # affiche la base de règles
 python -m app.vision.plate_reader "lt 12O ab"                    # post-traitement seul
-python -m app.vision.pipeline data/demo/synthetique_01_personnel.jpg  # vision + décision
+python -m app.vision.pipeline data/demo/vehicule_01_CE594FL.jpg  # vision + décision (photo réelle)
 python app/main.py                           # interface : http://127.0.0.1:5000
 python outils/verifier_installation.py       # contrôle complet hors ligne
-python outils/evaluer.py data/test           # taux de lecture et précision des décisions (verite_terrain.csv)
+python outils/evaluer.py data/demo           # taux de lecture et précision des décisions (verite_terrain.csv)
 ```
 
 ## Préparer la clé USB (Windows)
@@ -84,7 +84,6 @@ python outils/evaluer.py data/test           # taux de lecture et précision des
 
 ## À faire par l'équipe
 
-* Remplacer ou compléter les images `data/demo/synthetique_*` par **nos propres photos et vidéos** de véhicules.
+* Compléter les photos réelles de `data/demo/` (6 véhicules camerounais) par **nos vidéos** et d'autres photos ; mettre à jour `data/demo/verite_terrain.csv`. Les images synthétiques des premiers tests sont dans `data/synthetique/`.
 * Ajuster `regex_plaque` et `gabarits_plaque` dans `config/settings.json` si nos plaques ont un autre format.
 * (Bonus) Redessiner les polygones de `config/places.json` pour l'image de notre caméra de parking. Le bouton « Occupation des places » de l'interface coche alors automatiquement « Parking complet ».
-* Ajouter les vraies plaques de démonstration dans `data/vehicules_autorises.json`.

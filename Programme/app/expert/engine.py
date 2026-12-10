@@ -235,10 +235,10 @@ if __name__ == "__main__":
     from app.expert.facts import evenement_manuel
 
     scenarios = [
-        ("Personnel dans les horaires", "LT123AB", 10),
-        ("Personnel hors horaires", "LT123AB", 22),
-        ("Plaque inconnue (visiteur)", "CE999ZZ", 10),
-        ("Plaque en liste d'alerte", "OU555XY", 10),
+        ("Personnel dans les horaires", "LT661HM", 10),
+        ("Personnel hors horaires", "LT661HM", 22),
+        ("Plaque inconnue (visiteur)", "ES796AF", 10),
+        ("Plaque en liste d'alerte", "OU835AH", 10),
     ]
     for titre, plaque, heure in scenarios:
         sortie = analyser(evenement_manuel(plaque, heure=heure))

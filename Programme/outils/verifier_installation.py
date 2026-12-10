@@ -61,8 +61,8 @@ def verifier_fichiers():
 def verifier_systeme_expert():
     from app.expert.decision import analyser
     from app.expert.facts import evenement_manuel
-    cas = {("LT123AB", 10): "ACCES_ACCORDE", ("LT123AB", 22): "ACCES_REFUSE",
-           ("CE999ZZ", 10): "VALIDATION_OPERATEUR", ("OU555XY", 10): "ALERTE"}
+    cas = {("LT661HM", 10): "ACCES_ACCORDE", ("LT661HM", 22): "ACCES_REFUSE",
+           ("ES796AF", 10): "VALIDATION_OPERATEUR", ("OU835AH", 10): "ALERTE"}
     for (plaque, heure), attendu in cas.items():
         obtenu = analyser(evenement_manuel(plaque, heure=heure))["decision"]
         if obtenu != attendu:

@@ -43,6 +43,21 @@
   },
   "vehicules": [
     {
+      "plaque": "LT661HM",
+      "proprietaire": "M. Kamga (enseignant) - Kia Sorento",
+      "profil": "PERSONNEL"
+    },
+    {
+      "plaque": "CE594FL",
+      "proprietaire": "Étudiant GLO 5 - Lexus RX300",
+      "profil": "ETUDIANT"
+    },
+    {
+      "plaque": "LT780FQ",
+      "proprietaire": "M. Fotso (technicien) - BMW 525",
+      "profil": "PERSONNEL"
+    },
+    {
       "plaque": "LT123AB",
       "proprietaire": "Dr. Mbarga (enseignant)",
       "profil": "PERSONNEL"

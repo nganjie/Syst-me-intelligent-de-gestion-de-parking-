@@ -6,3 +6,4 @@ Programme/sorties/
 __pycache__/
 *.pyc
 .pytest_cache/
+Programme/data/demo/resultats.csv

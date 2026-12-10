@@ -50,3 +50,19 @@ def test_occupation_des_places():
     assert [p["occupee"] for p in e["places"]] == [True, False] and not e["plein"]
     e = etat_places([voiture_gauche, voiture_droite], places, 200, 100)
     assert e["plein"] and e["nb_libres"] == 0
+
+
+def test_plaque_sur_deux_lignes():
+    """« CE » au-dessus de « 594 FL » (photo vehicule_01) : les deux lignes sont
+    assemblées ; le petit « CMR » (caractères plus petits) est écarté."""
+    from app.vision.plate_reader import LecteurPlaque, post_traiter
+
+    def boite(x1, y1, x2, y2):
+        return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]
+    resultats = [(boite(424, 182, 472, 208), "CMR", 1.0),
+                 (boite(492, 136, 580, 208), "CE", 1.0),
+                 (boite(425, 196, 638, 275), "594 FL", 0.55)]
+    candidats = LecteurPlaque._candidats(LecteurPlaque._elements(resultats))
+    lus = {post_traiter(t, c)["normalized"] for t, c, _ in candidats
+           if post_traiter(t, c)["format_valid"]}
+    assert lus == {"CE594FL"}
