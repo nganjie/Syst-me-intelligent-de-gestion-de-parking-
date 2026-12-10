@@ -1,0 +1,8 @@
+# Lourds ou générés : préparés par outils/preparer_cle.bat, jamais versionnés
+Programme/python/
+Programme/models/*.pt
+Programme/models/easyocr/*.pth
+Programme/sorties/
+__pycache__/
+*.pyc
+.pytest_cache/

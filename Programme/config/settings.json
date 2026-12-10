@@ -1,0 +1,11 @@
+{
+  "_commentaire": "Paramètres réglables sans toucher au code.",
+  "seuil_ocr_fiable": 0.85,
+  "seuil_ocr_minimum": 0.50,
+  "regex_plaque": "^[A-Z]{2}[0-9]{3,4}[A-Z]{1,2}$",
+  "gabarits_plaque": [[2, 3, 2], [2, 4, 2], [2, 3, 1], [2, 4, 1]],
+  "yolo_confiance_min": 0.30,
+  "yolo_classes": ["car", "truck", "bus", "motorcycle"],
+  "porte_par_defaut": "ENTREE_PRINCIPALE",
+  "port_serveur": 5000
+}
