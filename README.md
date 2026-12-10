@@ -1,7 +1,7 @@
 # Parking intelligent : contrôle d'accès par vision et système expert
 
 Projet IASE, ENSPD, GLO 5 Alternance, 2026-2027, **Groupe 10**.
-Le dépôt reproduit l'arborescence de la clé USB : `Programme/`, `LISEZ-MOI.txt` (à ajouter : `Rapport/` et `Video/`).
+Le dépôt reproduit l'arborescence de la clé USB : `Programme/`, `Rapport/` (rapport.docx et rapport.pdf), `LISEZ-MOI.txt` (à ajouter : `Video/`).
 
 ## Chaîne de traitement
 
@@ -71,6 +71,7 @@ python -m app.vision.plate_reader "lt 12O ab"                    # post-traiteme
 python -m app.vision.pipeline data/demo/synthetique_01_personnel.jpg  # vision + décision
 python app/main.py                           # interface : http://127.0.0.1:5000
 python outils/verifier_installation.py       # contrôle complet hors ligne
+python outils/evaluer.py data/test           # taux de lecture et précision des décisions (verite_terrain.csv)
 ```
 
 ## Préparer la clé USB (Windows)
