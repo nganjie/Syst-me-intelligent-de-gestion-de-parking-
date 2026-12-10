@@ -161,9 +161,12 @@ class LecteurPlaque:
             return plaque_vide()
 
         evalues = [post_traiter(t, c) for t, c in self._candidats(resultats)]
-        # Meilleur : format valide d'abord, puis confiance, puis longueur du texte
-        evalues.sort(key=lambda p: (p["format_valid"], p["ocr_confidence"],
-                                    len(p["normalized"])), reverse=True)
+        # Meilleur : format valide d'abord, puis confiance la plus haute.
+        # Si aucun n'est valide : le texte le plus long (c'est sûrement la plaque,
+        # et non un petit texte parasite comme « CMR »).
+        evalues.sort(key=lambda p: (p["format_valid"],
+                                    p["ocr_confidence"] if p["format_valid"] else len(p["normalized"]),
+                                    p["ocr_confidence"]), reverse=True)
         meilleur = evalues[0]
         if not meilleur["normalized"]:
             return plaque_vide()

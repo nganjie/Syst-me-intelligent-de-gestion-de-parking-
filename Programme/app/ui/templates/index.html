@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Parking intelligent – Supervision</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Parking intelligent : contrôle d'accès</h1>
+    <p class="sous-titre">IASE · ENSPD · Groupe 10 · Vision (YOLOv8n + EasyOCR) et système expert (chaînage avant, facteurs de certitude)</p>
+  </div>
+  <div id="etat" class="etat chargement">Chargement des modèles…</div>
+</header>
+
+<main>
+  <!-- ======================= Colonne de gauche : commandes ======================= -->
+  <section class="panneau commandes">
+    <h2>1. Contexte du passage</h2>
+    <div class="ligne">
+      <label>Heure <input type="number" id="heure" min="0" max="23" value="{{ heure }}"></label>
+      <label>Zone demandée
+        <select id="zone">
+          <option value="">(aucune)</option><option>A</option><option>B</option><option>C</option>
+        </select>
+      </label>
+    </div>
+    <label>Porte
+      <select id="porte"><option>ENTREE_PRINCIPALE</option><option>ENTREE_SECONDAIRE</option></select>
+    </label>
+
+    <h2>2. Analyse d'une image ou d'une vidéo</h2>
+    <label>Image de démonstration
+      <select id="demo"></select>
+    </label>
+    <label>… ou un fichier de votre ordinateur
+      <input type="file" id="fichier" accept="image/*,video/*">
+    </label>
+    <button id="btn-analyser" class="principal" disabled>Analyser</button>
+
+    <h2>3. Saisie manuelle (mode secours)</h2>
+    <p class="aide">Utilisable à tout moment, même si la vision est indisponible.</p>
+    <div class="ligne">
+      <input type="text" id="plaque" placeholder="ex. LT 123 AB">
+      <button id="btn-manuel">Décider</button>
+    </div>
+    <div class="exemples">
+      Plaques de démo :
+      <a data-p="LT123AB">LT123AB (personnel)</a>
+      <a data-p="CE207FG">CE207FG (étudiant)</a>
+      <a data-p="LT900AA">LT900AA (admin)</a>
+      <a data-p="CE999ZZ">CE999ZZ (inconnue)</a>
+      <a data-p="OU555XY">OU555XY (alerte)</a>
+    </div>
+  </section>
+
+  <!-- ======================= Colonne de droite : résultat ======================= -->
+  <section class="panneau resultat">
+    <div id="vide" class="vide">Lancez une analyse ou saisissez une plaque.</div>
+    <div id="contenu" hidden>
+      <div id="bandeau" class="bandeau"></div>
+      <div class="grille">
+        <div>
+          <img id="image" alt="Image annotée">
+        </div>
+        <div>
+          <table class="infos">
+            <tr><th>Plaque lue</th><td id="i-plaque"></td></tr>
+            <tr><th>Texte brut OCR</th><td id="i-brut"></td></tr>
+            <tr><th>Confiance OCR</th><td id="i-conf"></td></tr>
+            <tr><th>Format valide</th><td id="i-format"></td></tr>
+            <tr><th>Corrections</th><td id="i-corr"></td></tr>
+            <tr><th>Véhicule</th><td id="i-vehicule"></td></tr>
+          </table>
+          <div id="operateur" class="operateur" hidden>
+            <strong>Décision de l'opérateur :</strong>
+            <button data-choix="ACCES_ACCORDE" class="vert">Valider l'accès</button>
+            <button data-choix="ACCES_REFUSE" class="rouge">Refuser</button>
+            <span id="op-msg"></span>
+          </div>
+        </div>
+      </div>
+      <h3>Explication</h3>
+      <p id="explication" class="explication"></p>
+      <h3>Trace d'inférence (règles déclenchées, dans l'ordre)</h3>
+      <table class="trace">
+        <thead><tr><th>Cycle</th><th>Règle</th><th>SI (prémisses et CF)</th><th>ALORS</th><th>CF règle</th><th>CF calculé</th><th>CF résultant</th></tr></thead>
+        <tbody id="trace"></tbody>
+      </table>
+      <details><summary>Base de faits (initiale → finale)</summary>
+        <div class="grille"><pre id="faits-init"></pre><pre id="faits-fin"></pre></div>
+      </details>
+      <details><summary>JSON échangés (vision → système expert → interface)</summary>
+        <div class="grille"><pre id="json-entree"></pre><pre id="json-sortie"></pre></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<section class="panneau historique">
+  <h2>Historique des passages</h2>
+  <table>
+    <thead><tr><th>Horodatage</th><th>Plaque</th><th>Source</th><th>OCR</th><th>Heure</th><th>Décision</th><th>Certitude</th><th>Règles</th><th>Opérateur</th></tr></thead>
+    <tbody id="historique"></tbody>
+  </table>
+</section>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
