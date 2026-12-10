@@ -8,6 +8,7 @@ Point d'entrée de l'application « Parking intelligent » (IASE, groupe 10).
 3. ouvre la page de supervision dans le navigateur par défaut.
 Pour arrêter : fermer la fenêtre noire (console) ou Ctrl+C.
 """
+import os
 import socket
 import sys
 import threading
@@ -17,6 +18,12 @@ from pathlib import Path
 # Le dossier « Programme » doit être dans le chemin d'import pour trouver le
 # paquet « app », même avec le Python portable (qui ignore le dossier du script).
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Mode hors ligne et réglages d'ultralytics rangés dans le dossier du programme
+_PROGRAMME = Path(__file__).resolve().parent.parent
+os.environ.setdefault("YOLO_OFFLINE", "1")
+os.environ.setdefault("YOLO_CONFIG_DIR", str(_PROGRAMME / "sorties" / "ultralytics"))
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")   # conflit OpenMP torch/opencv sous Windows
 
 from app import paths                                    # noqa: E402
 from app.ui.window import EtatVision, creer_application  # noqa: E402

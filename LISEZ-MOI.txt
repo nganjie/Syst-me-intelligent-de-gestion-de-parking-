@@ -1,0 +1,63 @@
+==========================================================================
+  PARKING INTELLIGENT : contrôle d'accès par vision et système expert
+  IASE, ENSPD, GLO 5 Alternance, 2026-2027, Groupe 10
+  NGANJIE NZATSI Thede Reinel (24G01860), KAMDJO Félix Junior (24G01763),
+  NDENBE Frank Ivan (24G01859)
+==========================================================================
+
+CONTENU DE LA CLÉ
+  Rapport\      rapport.docx et rapport.pdf
+  Video\        présentation par les membres du groupe
+  Programme\    l'application, prête à l'emploi (Python portable inclus)
+  LISEZ-MOI.txt ce fichier
+
+--------------------------------------------------------------------------
+LANCER LE PROGRAMME (Windows 10/11 64 bits, aucune installation, hors ligne)
+--------------------------------------------------------------------------
+  1. Copier le dossier Programme sur le disque (conseillé, c'est plus
+     rapide qu'une clé USB), ou l'utiliser directement depuis la clé.
+  2. Double-cliquer sur  Programme\LANCER.bat
+  3. Une fenêtre noire s'ouvre (NE PAS LA FERMER), puis le navigateur
+     affiche l'interface à l'adresse http://127.0.0.1:5000
+     (si le navigateur ne s'ouvre pas, taper cette adresse à la main).
+  4. Les modèles se chargent en 10 à 30 secondes (pastille verte
+     « Vision prête » en haut à droite).
+  Pour quitter : fermer la fenêtre noire.
+
+--------------------------------------------------------------------------
+UTILISATION
+--------------------------------------------------------------------------
+  * Choisir l'heure de passage (et, en option, la zone demandée).
+  * « Analyser » : choisir une image de démonstration (dossier
+    Programme\data\demo) ou un fichier image/vidéo du PC.
+    -> image annotée, plaque lue, décision, explication, et trace des
+       règles déclenchées par le système expert.
+  * « Saisie manuelle » (mode secours) : taper une plaque, puis « Décider ».
+    Fonctionne même si la vision ne s'est pas chargée.
+  * Plaques de démonstration :
+      LT123AB  personnel (7h-20h)   : 10h -> ACCES ACCORDE ; 22h -> ACCES REFUSE
+      CE207FG  étudiant  (7h-18h)   : zone A -> ACCES REFUSE (zone non autorisée)
+      LT900AA  administration (24h/24)
+      CE999ZZ  inconnue             -> VALIDATION OPERATEUR (visiteur)
+      OU555XY  liste d'alerte       -> ALERTE
+  * L'historique est enregistré dans Programme\sorties\historique.csv
+    (il s'ouvre dans Excel).
+
+--------------------------------------------------------------------------
+EN CAS DE PROBLÈME
+--------------------------------------------------------------------------
+  * Double-cliquer sur Programme\VERIFIER.bat : chaque étape affiche
+    [ OK ] ou [ECHEC].
+  * Erreur de DLL (« DLL load failed », « fbgemm.dll », « c10.dll ») :
+    installer Programme\outils\vc_redist.x64.exe, puis relancer.
+  * Le navigateur affiche « site inaccessible » : attendre quelques
+    secondes et actualiser (F5). Si le port 5000 est occupé, l'adresse
+    exacte (port 5001, etc.) est affichée dans la fenêtre noire.
+  * La vision échoue : la saisie manuelle reste disponible.
+
+--------------------------------------------------------------------------
+POUR LES DÉVELOPPEURS (préparer une nouvelle clé)
+--------------------------------------------------------------------------
+  Sur un PC Windows AVEC Internet, lancer une seule fois
+  Programme\outils\preparer_cle.bat (télécharge Python 3.11 portable, les
+  bibliothèques et les modèles), puis copier le dossier Programme sur la clé.
