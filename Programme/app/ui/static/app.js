@@ -7,6 +7,7 @@ function contexte() {
   f.append("heure", $("heure").value);
   f.append("zone", $("zone").value);
   f.append("porte", $("porte").value);
+  if ($("parking-plein").checked) f.append("parking_plein", "1");
   return f;
 }
 
@@ -21,6 +22,7 @@ async function suivreEtat() {
   e.className = "etat " + r.etat;
   e.textContent = r.message;
   $("btn-analyser").disabled = r.etat !== "pret";
+  $("btn-occupation").disabled = r.etat !== "pret";
   if (r.etat === "chargement") setTimeout(suivreEtat, 1500);
 }
 
@@ -55,6 +57,34 @@ $("btn-analyser").onclick = () => {
   else f.append("demo", $("demo").value);
   envoyer("/api/analyser", f, $("btn-analyser"));
 };
+// (Bonus) Occupation des places : met à jour la case « Parking complet »
+$("btn-occupation").onclick = async () => {
+  const f = new FormData(), b = $("btn-occupation"), libelle = b.textContent;
+  if ($("fichier").files.length) f.append("fichier", $("fichier").files[0]);
+  else f.append("demo", $("demo").value);
+  b.disabled = true; b.textContent = "Analyse…";
+  try {
+    const rep = await fetch("/api/occupation", { method: "POST", body: f });
+    const r = await rep.json();
+    if (!rep.ok) throw new Error(r.erreur || "Erreur");
+    $("parking-plein").checked = r.plein;
+    $("occ-resume").textContent = `${r.nb_occupees}/${r.nb_places} places occupées : ` +
+      r.places.map(p => `${p.id} ${p.occupee ? "occupée" : "libre"}`).join(", ") +
+      (r.plein ? ". Parking COMPLET." : ".");
+    $("vide").hidden = true; $("contenu").hidden = false;
+    $("bandeau").className = "bandeau d-OCCUPATION";
+    $("bandeau").innerHTML = `<span>OCCUPATION : ${r.nb_libres} place(s) libre(s)</span><small>${r.nb_occupees}/${r.nb_places} occupées</small>`;
+    $("image").parentElement.hidden = false;
+    modeOccupation(true);
+    $("image").src = r.image;
+    $("operateur").hidden = true;
+    $("explication").textContent = $("occ-resume").textContent +
+      " Une place est occupée si le centre d'une boîte de véhicule est dans son polygone (config/places.json).";
+    $("trace").innerHTML = "<tr><td colspan=7>Pas d'inférence : analyse d'occupation seule.</td></tr>";
+  } catch (e) { alert(e.message); }
+  finally { b.disabled = false; b.textContent = libelle; }
+};
+
 $("btn-manuel").onclick = () => {
   const f = contexte();
   f.append("plaque", $("plaque").value);
@@ -68,9 +98,16 @@ $("fichier").onchange = () => { if ($("fichier").files.length) $("demo").selecte
 $("demo").onchange = () => { $("fichier").value = ""; };
 
 // ------------------------------------------------ Affichage du résultat
+// En mode « occupation », on masque les informations propres à une plaque
+function modeOccupation(actif) {
+  $("i-plaque").closest("table").parentElement.hidden = actif;
+  document.querySelectorAll("#contenu details").forEach(d => d.hidden = actif);
+  if (actif) $("contenu").querySelector(".grille").style.gridTemplateColumns = "1fr";
+}
 function afficher(r) {
   const ev = r.evenement, s = r.sortie, p = ev.plate || {}, v = ev.vehicle || {};
   evenementCourant = ev.event_id;
+  modeOccupation(false);
   $("vide").hidden = true; $("contenu").hidden = false;
 
   $("bandeau").className = "bandeau d-" + s.decision;

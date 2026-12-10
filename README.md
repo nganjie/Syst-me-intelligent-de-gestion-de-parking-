@@ -25,6 +25,7 @@ saisie manuelle de la plaque (mode secours) ────────────
 | `app/vision/pipeline.py` | Image/vidéo → événement JSON + image annotée |
 | `app/ui/window.py`, `templates/`, `static/` | Interface de supervision (Flask local, sans Internet) |
 | `app/storage/history.py` | Historique CSV |
+| `app/vision/occupancy.py` | (Bonus) occupation des places : polygones de `config/places.json` + `cv2.pointPolygonTest` → fait `parking_plein` (R13) |
 | `config/settings.json` | Seuils OCR, regex, gabarits de plaque, port |
 | `data/*.json` | Véhicules autorisés, profils et horaires, liste d'alerte |
 
@@ -61,7 +62,7 @@ saisie manuelle de la plaque (mode secours) ────────────
 cd Programme
 pip install -r requirements.txt
 python outils/telecharger_modeles.py         # une fois : yolov8n.pt + EasyOCR dans models/
-python -m pytest tests -v                    # 28 tests : moteur, CF, décisions, plaques
+python -m pytest tests -v                    # 29 tests : moteur, CF, décisions, plaques
 python -m app.expert.engine                  # 4 scénarios avec leur trace d'inférence
 python -m app.expert.rules                   # affiche la base de règles
 python -m app.vision.plate_reader "lt 12O ab"                    # post-traitement seul
@@ -82,4 +83,5 @@ python outils/verifier_installation.py       # contrôle complet hors ligne
 
 * Remplacer ou compléter les images `data/demo/synthetique_*` par **nos propres photos et vidéos** de véhicules.
 * Ajuster `regex_plaque` et `gabarits_plaque` dans `config/settings.json` si nos plaques ont un autre format.
+* (Bonus) Redessiner les polygones de `config/places.json` pour l'image de notre caméra de parking. Le bouton « Occupation des places » de l'interface coche alors automatiquement « Parking complet ».
 * Ajouter les vraies plaques de démonstration dans `data/vehicules_autorises.json`.

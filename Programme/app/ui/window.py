@@ -9,6 +9,7 @@ Routes
   POST /api/analyser     analyse d'une image/vidéo (démo ou téléversée)
   POST /api/manuel       saisie manuelle de la plaque (mode secours)
   POST /api/operateur    décision de l'opérateur (valider / refuser)
+  POST /api/occupation   (bonus) occupation des places sur une image de caméra fixe
   GET  /api/historique   derniers passages
 """
 import threading
@@ -59,6 +60,8 @@ def _contexte(formulaire) -> dict:
         "heure": int(heure) if heure not in (None, "") else datetime.now().hour,
         "porte": formulaire.get("porte") or paths.settings()["porte_par_defaut"],
         "zone": formulaire.get("zone") or None,
+        # bonus R13 : connu seulement si la case « Parking complet » est cochée
+        "parking_plein": True if formulaire.get("parking_plein") == "1" else None,
     }
 
 
@@ -96,18 +99,9 @@ def creer_application(vision: EtatVision) -> Flask:
     def analyser_fichier():
         if vision.etat != "pret":
             return jsonify({"erreur": vision.message}), 503
-        fichier = request.files.get("fichier")
-        if fichier and fichier.filename:
-            televersements.mkdir(parents=True, exist_ok=True)
-            nom = secure_filename(fichier.filename) or "image.jpg"
-            if Path(nom).suffix.lower() not in EXTENSIONS:
-                return jsonify({"erreur": "Format non pris en charge."}), 400
-            chemin = televersements / f"{int(time.time())}_{nom}"
-            fichier.save(chemin)
-        else:
-            chemin = paths.DEMO / Path(request.form.get("demo", "")).name
-            if not chemin.is_file():
-                return jsonify({"erreur": "Choisissez une image de démo ou un fichier."}), 400
+        chemin, erreur = chemin_source()
+        if erreur:
+            return jsonify({"erreur": erreur}), 400
         try:
             with vision.verrou:
                 evenement, image = vision.pipeline.analyser_fichier(chemin, **_contexte(request.form))
@@ -116,6 +110,43 @@ def creer_application(vision: EtatVision) -> Flask:
             return jsonify({"erreur": f"Échec de la vision : {e}. "
                                       "Utilisez la saisie manuelle."}), 500
         return repondre(evenement, analyser(evenement), image)
+
+    def chemin_source():
+        """Fichier téléversé, sinon image de démo choisie. Renvoie (chemin, erreur)."""
+        fichier = request.files.get("fichier")
+        if fichier and fichier.filename:
+            televersements.mkdir(parents=True, exist_ok=True)
+            nom = secure_filename(fichier.filename) or "image.jpg"
+            if Path(nom).suffix.lower() not in EXTENSIONS:
+                return None, "Format non pris en charge."
+            chemin = televersements / f"{int(time.time())}_{nom}"
+            fichier.save(chemin)
+            return chemin, None
+        chemin = paths.DEMO / Path(request.form.get("demo", "")).name
+        if not chemin.is_file():
+            return None, "Choisissez une image de démo ou un fichier."
+        return chemin, None
+
+    @app.post("/api/occupation")
+    def occupation():
+        if vision.etat != "pret":
+            return jsonify({"erreur": vision.message}), 503
+        chemin, erreur = chemin_source()
+        if erreur:
+            return jsonify({"erreur": erreur}), 400
+        from app.vision.occupancy import annoter_places, charger_places, etat_places
+        from app.vision.pipeline import ecrire_image, images_video, lire_image, EXTENSIONS_VIDEO
+        places = charger_places()
+        if not places:
+            return jsonify({"erreur": "Aucune place définie dans config/places.json."}), 400
+        image = (images_video(chemin, 1)[0] if chemin.suffix.lower() in EXTENSIONS_VIDEO
+                 else lire_image(chemin))
+        with vision.verrou:
+            vehicules = vision.pipeline.detecteur.detecter(image)
+        etat = etat_places(vehicules, places, image.shape[1], image.shape[0])
+        nom = f"occupation_{int(time.time() * 1000)}.jpg"
+        ecrire_image(paths.SORTIES / nom, annoter_places(image, etat, places, vehicules))
+        return jsonify({**etat, "image": f"/sorties/{nom}"})
 
     @app.post("/api/manuel")
     def manuel():

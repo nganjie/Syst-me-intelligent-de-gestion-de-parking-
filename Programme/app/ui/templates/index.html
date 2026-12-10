@@ -29,6 +29,7 @@
     <label>Porte
       <select id="porte"><option>ENTREE_PRINCIPALE</option><option>ENTREE_SECONDAIRE</option></select>
     </label>
+    <label class="case"><input type="checkbox" id="parking-plein"> Parking complet (règle R13)</label>
 
     <h2>2. Analyse d'une image ou d'une vidéo</h2>
     <label>Image de démonstration
@@ -38,6 +39,8 @@
       <input type="file" id="fichier" accept="image/*,video/*">
     </label>
     <button id="btn-analyser" class="principal" disabled>Analyser</button>
+    <button id="btn-occupation" class="secondaire" disabled>(Bonus) Occupation des places</button>
+    <p id="occ-resume" class="aide"></p>
 
     <h2>3. Saisie manuelle (mode secours)</h2>
     <p class="aide">Utilisable à tout moment, même si la vision est indisponible.</p>

@@ -31,7 +31,7 @@ button.vert { background: #2a9d4b; } button.rouge { background: #d62828; }
 .d-ACCES_ACCORDE { background: #2a9d4b; } .d-ACCES_REFUSE { background: #d62828; }
 .d-VALIDATION_OPERATEUR { background: #e9890b; } .d-ALERTE { background: #8e1aa8; } .d-AUCUNE_ACTION { background: #7a8494; }
 .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
-#image { width: 100%; border-radius: 6px; border: 1px solid #d5dbe5; }
+#image { width: 100%; max-height: 560px; object-fit: contain; background: #f5f7fa; border-radius: 6px; border: 1px solid #d5dbe5; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e8ef; vertical-align: top; }
 th { background: #f5f7fa; font-size: 12px; color: #4a5568; }
@@ -48,3 +48,7 @@ pre { background: #1e2433; color: #d6deeb; padding: 10px; border-radius: 6px; fo
 details { margin-top: 12px; } summary { cursor: pointer; font-weight: 600; color: #1d3557; }
 .pastille { padding: 2px 8px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .erreur-msg { color: #d62828; font-weight: 600; margin-top: 8px; }
+label.case { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+label.case input { width: auto; margin: 0; }
+button.secondaire { width: 100%; margin-top: 6px; background: #6c7a8c; }
+.d-OCCUPATION { background: #457b9d; }

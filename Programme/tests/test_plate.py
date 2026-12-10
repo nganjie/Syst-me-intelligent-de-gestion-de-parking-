@@ -37,3 +37,16 @@ def test_caracteres_parasites_ignores():
 def test_format_invalide():
     p = post_traiter("HELLO", 0.9)
     assert not p["format_valid"]
+
+
+# ------------------------------------------------------------- Bonus : occupation
+def test_occupation_des_places():
+    from app.vision.occupancy import etat_places
+    places = [{"id": "P1", "zone": "A", "polygone": [[0, 0], [0.5, 0], [0.5, 1], [0, 1]]},
+              {"id": "P2", "zone": "A", "polygone": [[0.5, 0], [1, 0], [1, 1], [0.5, 1]]}]
+    voiture_gauche = {"bbox": [10, 10, 90, 90]}            # centre (50, 50) dans P1
+    voiture_droite = {"bbox": [110, 10, 190, 90]}          # centre (150, 50) dans P2
+    e = etat_places([voiture_gauche], places, 200, 100)
+    assert [p["occupee"] for p in e["places"]] == [True, False] and not e["plein"]
+    e = etat_places([voiture_gauche, voiture_droite], places, 200, 100)
+    assert e["plein"] and e["nb_libres"] == 0
