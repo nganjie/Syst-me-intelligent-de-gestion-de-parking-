@@ -1,2 +1,3 @@
-*.bat text eol=crlf
-*.txt text eol=crlf
+# Fichiers Windows stockés tels quels en CRLF (cmd.exe gère mal les .bat en LF)
+*.bat -text
+LISEZ-MOI.txt -text
