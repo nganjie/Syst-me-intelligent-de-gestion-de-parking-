@@ -87,3 +87,7 @@ python outils/evaluer.py data/demo           # taux de lecture et précision des
 * Compléter les photos réelles de `data/demo/` (6 véhicules camerounais) par **nos vidéos** et d'autres photos ; mettre à jour `data/demo/verite_terrain.csv`. Les images synthétiques des premiers tests sont dans `data/synthetique/`.
 * Ajuster `regex_plaque` et `gabarits_plaque` dans `config/settings.json` si nos plaques ont un autre format.
 * (Bonus) Redessiner les polygones de `config/places.json` pour l'image de notre caméra de parking. Le bouton « Occupation des places » de l'interface coche alors automatiquement « Parking complet ».
+
+## Guides individuels (préparation de l'oral et de la vidéo)
+
+`Guides_membres/` contient un guide Word et PDF par membre : sa partie expliquée avec les photos de démonstration, la chaîne complète, le plan commun de la vidéo, le script minuté de ses séquences et les questions probables de l'oral. Ces guides sont internes au groupe : ils ne vont pas sur la clé USB.
