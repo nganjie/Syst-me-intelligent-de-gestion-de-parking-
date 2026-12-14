@@ -74,6 +74,8 @@ python outils/verifier_installation.py       # contrôle complet hors ligne
 python outils/evaluer.py data/demo           # taux de lecture et précision des décisions (verite_terrain.csv)
 ```
 
+Sous Windows, `LANCER.bat` et `VERIFIER.bat` utilisent le Python portable de `Programme\python` s'il existe ; sinon, le Python installé sur le PC (`python` ou `py -3`) s'il a les bibliothèques de `requirements.txt` (mode développement). La clé destinée au professeur doit contenir le Python portable.
+
 ## Préparer la clé USB (Windows)
 
 1. Sur un PC Windows x64 **avec Internet**, double-cliquer sur `Programme\outils\preparer_cle.bat`. Il installe Python 3.11.9 embeddable dans `Programme\python\`, puis les bibliothèques de `requirements.txt` (torch CPU), les DLL Visual C++ et les modèles, et termine par la vérification.
