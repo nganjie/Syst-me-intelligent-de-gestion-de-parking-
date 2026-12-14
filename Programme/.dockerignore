@@ -1,0 +1,8 @@
+# Fichiers inutiles dans l'image Docker
+python/
+sorties/
+models/*.pt
+models/easyocr/*.pth
+**/__pycache__
+.pytest_cache
+*.bat

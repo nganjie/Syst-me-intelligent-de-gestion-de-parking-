@@ -50,13 +50,19 @@ def main():
     print("=" * 60)
     print(" PARKING INTELLIGENT - IASE Groupe 10")
     print(f" Interface : {adresse}")
-    print(" (le navigateur va s'ouvrir ; ne fermez pas cette fenêtre)")
+    if sans_navigateur:
+        print(" (ouvrez cette adresse dans votre navigateur)")
+    else:
+        print(" (le navigateur va s'ouvrir ; ne fermez pas cette fenêtre)")
     print("=" * 60)
     if not sans_navigateur:
         threading.Timer(1.5, lambda: webbrowser.open(adresse)).start()
 
     application = creer_application(vision)
-    application.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)
+    # Adresse d'écoute : 127.0.0.1 (ce PC seulement). Dans Docker, PARKING_HOTE=0.0.0.0
+    # pour que le serveur soit joignable depuis l'extérieur du conteneur.
+    hote = os.environ.get("PARKING_HOTE", "127.0.0.1")
+    application.run(host=hote, port=port, debug=False, use_reloader=False)
 
 
 if __name__ == "__main__":

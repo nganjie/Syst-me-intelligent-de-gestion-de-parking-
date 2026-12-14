@@ -1,0 +1,24 @@
+# Lancer le prototype sous Linux avec Docker :
+#   docker compose up --build        (la première fois : 10 à 20 min, téléchargements)
+# puis ouvrir http://localhost:5000 dans le navigateur.
+# Arrêter : Ctrl+C, ou  docker compose down
+services:
+  parking:
+    build:
+      context: ./Programme
+      args:
+        # Index de torch en version processeur. Si le téléchargement échoue,
+        # lancer :  TORCH_INDEX=https://pypi.org/simple docker compose up --build
+        TORCH_INDEX: ${TORCH_INDEX:-https://download.pytorch.org/whl/cpu}
+    image: parking-intelligent:latest
+    container_name: parking-intelligent
+    ports:
+      # Accessible seulement depuis ce PC (l'application n'a pas d'authentification)
+      - "127.0.0.1:5000:5000"
+    volumes:
+      # Historique des passages, images annotées et journal : conservés entre deux lancements
+      - parking-sorties:/app/Programme/sorties
+    restart: "no"
+
+volumes:
+  parking-sorties:

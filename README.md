@@ -74,6 +74,21 @@ python outils/verifier_installation.py       # contrôle complet hors ligne
 python outils/evaluer.py data/demo           # taux de lecture et précision des décisions (verite_terrain.csv)
 ```
 
+## Lancer sous Linux avec Docker
+
+Pour un PC Ubuntu (ou tout Linux) avec Docker et Docker Compose, depuis la racine du dépôt :
+
+```bash
+docker compose up --build
+```
+
+La première construction télécharge torch (version processeur), les bibliothèques et les modèles : 10 à 20 minutes. Ouvrir ensuite http://localhost:5000 (le message « Vision prête » apparaît en haut à droite après quelques secondes). `Ctrl+C` arrête l'application ; `docker compose up` la relance sans reconstruire.
+
+* L'historique et les images annotées sont conservés dans le volume Docker `parking-sorties`.
+* Les plaques ajoutées depuis l'onglet de gestion sont perdues si l'image est reconstruite (bouton « Restaurer les données de démonstration » pour repartir de zéro).
+* Si le téléchargement de torch échoue : `TORCH_INDEX=https://pypi.org/simple docker compose up --build` (image plus lourde, version CUDA).
+* L'application n'est accessible que depuis le PC qui la lance (`127.0.0.1:5000`), car elle n'a pas d'authentification.
+
 Sous Windows, `LANCER.bat` et `VERIFIER.bat` utilisent le Python portable de `Programme\python` s'il existe ; sinon, le Python installé sur le PC (`python` ou `py -3`) s'il a les bibliothèques de `requirements.txt` (mode développement). La clé destinée au professeur doit contenir le Python portable.
 
 ## Préparer la clé USB (Windows)
